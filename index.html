@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JekPy Python Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0e14;
+  --bg-elevated: #11161e;
+  --bg-input: #0d1117;
+  --border: #1f2937;
+  --border-light: #2d3748;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --text-dim: #6e7681;
+  --accent: #4ade80;
+  --accent-hover: #22c55e;
+  --accent-glow: rgba(74, 222, 128, 0.25);
+  --warning: #fbbf24;
+  --error: #f87171;
+  --info: #60a5fa;
+  --header-bg: rgba(10, 14, 20, 0.85);
+  --python-yellow: #ffd43b;
+  --shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
+}
+
+[data-theme="light"] {
+  --bg: #f8fafc;
+  --bg-elevated: #ffffff;
+  --bg-input: #ffffff;
+  --border: #e2e8f0;
+  --border-light: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #94a3b8;
+  --accent: #16a34a;
+  --accent-hover: #15803d;
+  --accent-glow: rgba(22, 163, 74, 0.15);
+  --warning: #d97706;
+  --error: #dc2626;
+  --info: #2563eb;
+  --header-bg: rgba(248, 250, 252, 0.85);
+  --shadow: 0 10px 40px -10px rgba(0,0,0,0.15);
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 0% 0%, var(--accent-glow) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(255, 212, 59, 0.08) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.3s;
+}
+
+[data-theme="light"] body::before {
+  background:
+    radial-gradient(ellipse 80% 50% at 0% 0%, rgba(22, 163, 74, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(255, 212, 59, 0.12) 0%, transparent 50%);
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+header {
+  height: 64px;
+  background: var(--header-bg);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  user-select: none;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1a1f2e 0%, #0d1117 100%);
+  border: 1px solid var(--border-light);
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.06),
+    0 4px 12px rgba(0,0,0,0.4);
+}
+
+.logo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--accent-glow) 0%, transparent 40%, rgba(255, 212, 59, 0.12) 100%);
+  z-index: 0;
+}
+
+.logo-emoji {
+  position: relative;
+  z-index: 1;
+  font-size: 22px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  transform: translateY(-1px);
+}
+
+.brand-text h1 {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--text);
+}
+
+.brand-text h1 .accent { color: var(--accent); }
+
+.brand-text p {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* STATUS PILL */
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  transition: all 0.2s;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.status-dot.loading {
+  background: var(--warning);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.status-dot.ready {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.status-dot.running {
+  background: var(--info);
+  animation: pulse 0.8s ease-in-out infinite;
+}
+
+.status-dot.error {
+  background: var(--error);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.3); }
+}
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  height: 38px;
+}
+
+.btn:hover {
+  background: var(--bg-input);
+  border-color: var(--border-light);
+  transform: translateY(-1px);
+}
+
+.btn:active { transform: translateY(0); }
+
+.btn-icon {
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  justify-content: center;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  color: #0a0e14;
+  border: none;
+  box-shadow: 0 4px 14px var(--accent-glow);
+  font-weight: 700;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 6px 20px var(--accent-glow);
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* MAIN */
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.editor-section {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 4px;
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 600;
+  border-bottom: 2px solid var(--accent);
+  margin-bottom: -1px;
+}
+
+.tab-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--python-yellow);
+}
+
+.tab-icon svg { width: 14px; height: 14px; }
+
+.shortcut-hint {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shortcut-hint kbd {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: inherit;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.editor-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+#editor {
+  position: absolute;
+  inset: 0;
+}
+
+/* TERMINAL */
+.terminal-section {
+  height: 300px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-input);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.terminal-section.collapsed { height: 38px; }
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  height: 38px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.terminal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.terminal-title svg { width: 14px; height: 14px; }
+
+.terminal-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.terminal-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.terminal-btn:hover {
+  background: var(--bg-input);
+  color: var(--text);
+}
+
+.terminal-btn svg { width: 14px; height: 14px; }
+
+.terminal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  scroll-behavior: smooth;
+}
+
+.terminal-body::-webkit-scrollbar { width: 8px; }
+.terminal-body::-webkit-scrollbar-track { background: transparent; }
+.terminal-body::-webkit-scrollbar-thumb {
+  background: var(--border-light);
+  border-radius: 4px;
+}
+.terminal-body::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+.term-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+  padding: 1px 0;
+}
+
+.term-line.stdout { color: var(--text); }
+.term-line.stderr { color: var(--error); }
+.term-line.info { color: var(--info); }
+.term-line.success { color: var(--accent); }
+.term-line.warning { color: var(--warning); }
+.term-line.system { color: var(--text-dim); font-style: italic; }
+.term-line.cmd { color: var(--accent); font-weight: 600; }
+.term-line.divider { color: var(--border-light); }
+
+.term-prefix {
+  color: var(--text-dim);
+  margin-right: 8px;
+  user-select: none;
+}
+
+/* LOADING OVERLAY */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.loading-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.loading-snake {
+  font-size: 72px;
+  line-height: 1;
+  animation: snakeBounce 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 8px 24px rgba(74, 222, 128, 0.3));
+}
+
+@keyframes snakeBounce {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-18px) rotate(8deg); }
+}
+
+.loading-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.loading-subtext {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  min-height: 18px;
+  text-align: center;
+}
+
+.loading-progress-container {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.loading-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--bg-elevated);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.loading-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 100%);
+  border-radius: 3px;
+  transition: width 0.2s ease;
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.loading-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.modal-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: var(--shadow);
+  transform: translateY(12px) scale(0.98);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay.show .modal {
+  transform: translateY(0) scale(1);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.modal-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.modal-icon svg { width: 18px; height: 18px; }
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.modal-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.modal-input-group {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.modal-input {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.modal-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.modal-input-hint {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+  pointer-events: none;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  padding: 12px 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow);
+  z-index: 150;
+  transform: translateX(120%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  max-width: 320px;
+}
+
+.toast.show { transform: translateX(0); }
+.toast.success { border-left: 3px solid var(--accent); }
+.toast.error { border-left: 3px solid var(--error); }
+.toast.info { border-left: 3px solid var(--info); }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spin { animation: spin 1s linear infinite; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  header {
+    padding: 0 12px;
+    height: 56px;
+    gap: 8px;
+  }
+  .logo { width: 36px; height: 36px; }
+  .logo-emoji { font-size: 18px; }
+  .brand-text p { display: none; }
+  .brand-text h1 { font-size: 16px; }
+  .header-actions { gap: 5px; }
+  .status-pill { padding: 6px 10px; }
+  .status-pill .status-text { display: none; }
+  .btn-text { display: none; }
+  .btn-primary .btn-text { display: inline; }
+  .btn { padding: 8px 10px; height: 34px; }
+  .btn-icon { width: 34px; height: 34px; padding: 0; }
+  .terminal-section { height: 220px; }
+  .shortcut-hint { display: none; }
+  .toast { top: 70px; right: 12px; left: 12px; max-width: none; }
+}
+
+.monaco-editor, .monaco-editor-background, .monaco-editor .margin {
+  background-color: var(--bg-input) !important;
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-snake">🐍</div>
+  <div class="loading-title">JekPy</div>
+  <div class="loading-subtext" id="loadingSubtext">Menyiapkan engine Python...</div>
+  <div class="loading-progress-container">
+    <div class="loading-progress-bar">
+      <div class="loading-progress-fill" id="loadingProgressFill"></div>
+    </div>
+    <div class="loading-stats">
+      <span id="loadingStatusText">Memulai...</span>
+      <span id="loadingPercent">0%</span>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <span class="logo-emoji">🐍</span>
+      </div>
+      <div class="brand-text">
+        <h1>Jek<span class="accent">Py</span></h1>
+        <p>Python Coder</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="status-pill" id="statusPill" title="Status Engine">
+        <div class="status-dot loading" id="statusDot"></div>
+        <span class="status-text" id="statusText">Memuat Engine</span>
+      </div>
+
+      <button class="btn btn-icon" id="openFileBtn" title="Buka File .py dari Perangkat Anda" aria-label="Buka File">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+      </button>
+
+      <button class="btn btn-icon" id="downloadBtn" title="Download sebagai File .py" aria-label="Download File">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      </button>
+
+      <button class="btn btn-icon" id="themeToggle" title="Ganti Tema (Dark/Light)" aria-label="Ganti Tema"></button>
+
+      <button class="btn btn-icon" id="resetCode" title="Kembalikan Kode ke Default" aria-label="Reset Kode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+      </button>
+
+      <button class="btn btn-primary" id="runBtn" disabled title="Jalankan Kode (Ctrl+Enter)">
+        <svg id="runIcon" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="6 4 20 12 6 20 6 4"/>
+        </svg>
+        <span class="btn-text">Run Code</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+    <section class="editor-section">
+      <div class="editor-tabs">
+        <div class="tab">
+          <div class="tab-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+          </div>
+          <span id="currentFilename">main.py</span>
+        </div>
+        <div class="shortcut-hint">
+          <kbd>Ctrl</kbd> + <kbd>Enter</kbd> untuk Run
+        </div>
+      </div>
+      <div class="editor-container">
+        <div id="editor"></div>
+      </div>
+    </section>
+
+    <section class="terminal-section" id="terminalSection">
+      <div class="terminal-header">
+        <div class="terminal-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"/>
+            <line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+          <span>Output Console</span>
+        </div>
+        <div class="terminal-actions">
+          <button class="terminal-btn" id="clearTerminal" title="Bersihkan Output" aria-label="Clear Terminal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+          <button class="terminal-btn" id="toggleTerminal" title="Sembunyikan / Tampilkan Terminal" aria-label="Toggle Terminal">
+            <svg id="toggleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="terminal-body" id="terminalBody"></div>
+    </section>
+  </main>
+</div>
+
+<!-- DOWNLOAD MODAL -->
+<div class="modal-overlay" id="downloadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      </div>
+      <div class="modal-title">Download File Python</div>
+    </div>
+    <div class="modal-desc">Simpan kode ke perangkat Anda sebagai file <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">.py</code>.</div>
+    <div class="modal-input-group">
+      <input type="text" class="modal-input" id="filenameInput" placeholder="nama_file.py" autocomplete="off">
+      <span class="modal-input-hint">.py</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="cancelDownload">Batal</button>
+      <button class="btn btn-primary" id="confirmDownload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Download</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".py,.txt,.python" hidden>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast">
+  <span id="toastText"></span>
+</div>
+
+<script>
+/* JEKPY - Python IDE di Browser
+   Engine: Pyodide (WASM) + Monaco Editor */
+
+// Konfigurasi
+const PYODIDE_VERSION = 'v0.27.2';
+const PYODIDE_CDN = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`;
+const MONACO_VERSION = '0.52.0';
+
+// === Kode boilerplate default ===
+const DEFAULT_CODE = `# ==========================================
+# JekPy Python Coder
+# ==========================================
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+print("Selamat datang di JekPy! Python Coder gratis untuk belajar dan eksperimen ML di browser.")`;
+
+// State global 
+let pyodide = null;
+let editor = null;
+let isRunning = false;
+let currentTheme = 'dark';
+let autoScrollTerminal = true;
+let currentFilename = 'main.py';
+
+// DOM References 
+const loadingOverlay = document.getElementById('loadingOverlay');
+const loadingSubtext = document.getElementById('loadingSubtext');
+const loadingProgressFill = document.getElementById('loadingProgressFill');
+const loadingStatusText = document.getElementById('loadingStatusText');
+const loadingPercent = document.getElementById('loadingPercent');
+const statusDot = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+const runBtn = document.getElementById('runBtn');
+const runIcon = document.getElementById('runIcon');
+const themeToggle = document.getElementById('themeToggle');
+const resetCodeBtn = document.getElementById('resetCode');
+const clearTerminalBtn = document.getElementById('clearTerminal');
+const toggleTerminalBtn = document.getElementById('toggleTerminal');
+const toggleIcon = document.getElementById('toggleIcon');
+const terminalSection = document.getElementById('terminalSection');
+const terminalBody = document.getElementById('terminalBody');
+const toast = document.getElementById('toast');
+const toastText = document.getElementById('toastText');
+const downloadBtn = document.getElementById('downloadBtn');
+const downloadModal = document.getElementById('downloadModal');
+const filenameInput = document.getElementById('filenameInput');
+const cancelDownload = document.getElementById('cancelDownload');
+const confirmDownload = document.getElementById('confirmDownload');
+const openFileBtn = document.getElementById('openFileBtn');
+const fileInput = document.getElementById('fileInput');
+const currentFilenameEl = document.getElementById('currentFilename');
+
+// Icon SVG
+const ICONS = {
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+  spinner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>'
+};
+
+/* TERMINAL FUNCTIONS */
+function shouldAutoScroll() {
+  const threshold = 60;
+  return terminalBody.scrollHeight - terminalBody.scrollTop - terminalBody.clientHeight < threshold;
+}
+
+function appendToTerminal(text, type = 'stdout') {
+  if (text === null || text === undefined) return;
+  const str = String(text);
+  const lines = str.split('\n');
+  if (lines.length > 1 && lines[lines.length - 1] === '') {
+    lines.pop();
+  }
+  
+  const willScroll = shouldAutoScroll();
+  
+  for (const line of lines) {
+    const div = document.createElement('div');
+    div.className = `term-line ${type}`;
+    div.textContent = line;
+    terminalBody.appendChild(div);
+  }
+  
+  if (willScroll && autoScrollTerminal) {
+    terminalBody.scrollTop = terminalBody.scrollHeight;
+  }
+}
+
+function appendSystemLine(text, type = 'system') {
+  const willScroll = shouldAutoScroll();
+  const div = document.createElement('div');
+  div.className = `term-line ${type}`;
+  const prefix = document.createElement('span');
+  prefix.className = 'term-prefix';
+  prefix.textContent = '›';
+  div.appendChild(prefix);
+  div.appendChild(document.createTextNode(text));
+  terminalBody.appendChild(div);
+  if (willScroll && autoScrollTerminal) {
+    terminalBody.scrollTop = terminalBody.scrollHeight;
+  }
+}
+
+function appendDivider() {
+  const willScroll = shouldAutoScroll();
+  const div = document.createElement('div');
+  div.className = 'term-line divider';
+  div.textContent = '─'.repeat(54);
+  terminalBody.appendChild(div);
+  if (willScroll && autoScrollTerminal) {
+    terminalBody.scrollTop = terminalBody.scrollHeight;
+  }
+}
+
+function clearTerminal() {
+  terminalBody.innerHTML = '';
+}
+
+/* STATUS & TOAST */
+function setStatus(state, text) {
+  statusDot.className = `status-dot ${state}`;
+  if (text) statusText.textContent = text;
+}
+
+let toastTimer = null;
+function showToast(message, type = 'info', duration = 2800) {
+  toast.className = `toast ${type} show`;
+  toastText.textContent = message;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, duration);
+}
+
+/* THEME TOGGLE */
+function setTheme(theme) {
+  currentTheme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  themeToggle.innerHTML = theme === 'dark' ? ICONS.sun : ICONS.moon;
+  
+  if (editor && typeof monaco !== 'undefined') {
+    monaco.editor.setTheme(theme === 'dark' ? 'jekpy-dark' : 'jekpy-light');
+  }
+  
+  try { localStorage.setItem('jekpy-theme', theme); } catch(e) {}
+}
+
+themeToggle.addEventListener('click', () => {
+  setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+});
+
+/* TERMINAL TOGGLE & CLEAR */
+toggleTerminalBtn.addEventListener('click', () => {
+  terminalSection.classList.toggle('collapsed');
+  const isCollapsed = terminalSection.classList.contains('collapsed');
+  toggleIcon.innerHTML = isCollapsed
+    ? '<polyline points="18 15 12 9 6 15"/>'
+    : '<polyline points="6 9 12 15 18 9"/>';
+});
+
+clearTerminalBtn.addEventListener('click', () => {
+  clearTerminal();
+  appendSystemLine('Terminal dibersihkan', 'system');
+});
+
+/* RESET CODE */
+resetCodeBtn.addEventListener('click', () => {
+  if (!editor) return;
+  editor.setValue(DEFAULT_CODE);
+  currentFilename = 'main.py';
+  currentFilenameEl.textContent = 'main.py';
+  try {
+    localStorage.setItem('jekpy-code', DEFAULT_CODE);
+    localStorage.setItem('jekpy-filename', 'main.py');
+    localStorage.setItem('jekpy-code-version', CODE_VERSION);
+  } catch(e) {}
+  showToast('Kode dikembalikan ke contoh awal', 'info');
+});
+
+/* DOWNLOAD FILE .py */
+downloadBtn.addEventListener('click', () => {
+  if (!editor) return;
+  const baseName = currentFilename.replace(/\.py$/i, '');
+  filenameInput.value = baseName;
+  downloadModal.classList.add('show');
+  setTimeout(() => {
+    filenameInput.focus();
+    filenameInput.select();
+  }, 100);
+});
+
+cancelDownload.addEventListener('click', () => {
+  downloadModal.classList.remove('show');
+});
+
+downloadModal.addEventListener('click', (e) => {
+  if (e.target === downloadModal) {
+    downloadModal.classList.remove('show');
+  }
+});
+
+filenameInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    confirmDownload.click();
+  } else if (e.key === 'Escape') {
+    downloadModal.classList.remove('show');
+  }
+});
+
+confirmDownload.addEventListener('click', () => {
+  if (!editor) return;
+  
+  let filename = filenameInput.value.trim();
+  if (!filename) filename = 'main';
+  if (!filename.toLowerCase().endsWith('.py')) {
+    filename += '.py';
+  }
+  filename = filename.replace(/[<>:"/\\|?*]/g, '_');
+  
+  const content = editor.getValue();
+  const blob = new Blob([content], { type: 'text/x-python;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+  
+  currentFilename = filename;
+  currentFilenameEl.textContent = filename;
+  try { localStorage.setItem('jekpy-filename', filename); } catch(e) {}
+  
+  downloadModal.classList.remove('show');
+  showToast(`File "${filename}" berhasil diunduh`, 'success');
+  appendSystemLine(`File disimpan: ${filename}`, 'success');
+});
+
+/* OPEN FILE .py */
+openFileBtn.addEventListener('click', () => {
+  if (!editor) return;
+  fileInput.click();
+});
+
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('File terlalu besar (maks 5MB)', 'error');
+    fileInput.value = '';
+    return;
+  }
+  
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const content = ev.target.result;
+      editor.setValue(content);
+      currentFilename = file.name;
+      currentFilenameEl.textContent = file.name;
+      try {
+        localStorage.setItem('jekpy-code', content);
+        localStorage.setItem('jekpy-filename', file.name);
+      } catch(e) {}
+      showToast(`File "${file.name}" berhasil dibuka`, 'success');
+      appendSystemLine(`File dibuka: ${file.name}`, 'success');
+    } catch (err) {
+      showToast('Gagal membaca file', 'error');
+    }
+  };
+  reader.onerror = () => {
+    showToast('Gagal membaca file', 'error');
+  };
+  reader.readAsText(file);
+  fileInput.value = '';
+});
+
+/* RUN CODE */
+async function runCode() {
+  if (!pyodide || isRunning) return;
+  
+  const code = editor.getValue();
+  if (!code.trim()) {
+    showToast('Editor kosong. Tidak ada kode untuk dijalankan.', 'error');
+    return;
+  }
+  
+  isRunning = true;
+  runBtn.disabled = true;
+  runIcon.outerHTML = '<svg id="runIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+  
+  appendDivider();
+  appendSystemLine('Menjalankan kode Python...', 'cmd');
+  
+  try {
+    setStatus('loading', 'Mengecek Library');
+    appendSystemLine('Mendeteksi import library...', 'system');
+    
+    const loadedBefore = new Set(Object.keys(pyodide.loadedPackages));
+    
+    try {
+      await pyodide.loadPackagesFromImports(code, {
+        messageCallback: (msg) => {
+          if (msg && typeof msg === 'string' && msg.trim()) {
+            appendSystemLine(msg.trim(), 'system');
+          }
+        },
+        errorCallback: (msg) => {
+          if (msg && typeof msg === 'string' && msg.trim()) {
+            appendSystemLine(msg.trim(), 'warning');
+          }
+        }
+      });
+    } catch (e) {
+      await pyodide.loadPackagesFromImports(code);
+    }
+    
+    const loadedAfter = new Set(Object.keys(pyodide.loadedPackages));
+    const newlyLoaded = [...loadedAfter].filter(p => !loadedBefore.has(p));
+    
+    if (newlyLoaded.length > 0) {
+      appendSystemLine(`Package terinstall: ${newlyLoaded.join(', ')}`, 'success');
+    } else if (loadedAfter.size > 0) {
+      appendSystemLine('Semua package sudah siap (cached)', 'system');
+    }
+    
+    setStatus('running', 'Running');
+    
+    pyodide.setStdout({
+      batched: (msg) => appendToTerminal(msg, 'stdout')
+    });
+    pyodide.setStderr({
+      batched: (msg) => appendToTerminal(msg, 'stderr')
+    });
+    
+    const startTime = performance.now();
+    await pyodide.runPythonAsync(code);
+    const duration = ((performance.now() - startTime) / 1000).toFixed(2);
+    
+    appendSystemLine(`Eksekusi selesai dalam ${duration}s`, 'success');
+    setStatus('ready', 'Engine Siap');
+    showToast('Kode berhasil dijalankan', 'success');
+    
+  } catch (err) {
+    let errMsg = err.message || String(err);
+    if (errMsg.startsWith('PythonError: ')) {
+      errMsg = errMsg.slice('PythonError: '.length);
+    }
+    appendToTerminal(errMsg, 'stderr');
+    appendSystemLine('Eksekusi dihentikan karena error', 'error');
+    setStatus('error', 'Error');
+    showToast('Terjadi error saat eksekusi', 'error');
+    
+    setTimeout(() => {
+      if (!isRunning) setStatus('ready', 'Engine Siap');
+    }, 2500);
+  } finally {
+    isRunning = false;
+    runBtn.disabled = false;
+    const currentRunIcon = document.getElementById('runIcon');
+    if (currentRunIcon) {
+      currentRunIcon.outerHTML = '<svg id="runIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+    }
+  }
+}
+
+runBtn.addEventListener('click', runCode);
+
+/* KEYBOARD SHORTCUT */
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    runCode();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    downloadBtn.click();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'o') {
+    e.preventDefault();
+    openFileBtn.click();
+  }
+});
+
+/* MONACO EDITOR INITIALIZATION */
+function initMonaco() {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = `https://cdn.jsdelivr.net/npm/monaco-editor@${MONACO_VERSION}/min/vs/loader.js`;
+    script.onload = () => {
+      require.config({
+        paths: { vs: `https://cdn.jsdelivr.net/npm/monaco-editor@${MONACO_VERSION}/min/vs` }
+      });
+      
+      require(['vs/editor/editor.main'], () => {
+        monaco.editor.defineTheme('jekpy-dark', {
+          base: 'vs-dark',
+          inherit: true,
+          rules: [
+            { token: 'comment', foreground: '6e7681', fontStyle: 'italic' },
+            { token: 'keyword', foreground: '4ade80' },
+            { token: 'string', foreground: 'fbbf24' },
+            { token: 'number', foreground: '60a5fa' },
+            { token: 'type', foreground: '4ade80' },
+            { token: 'delimiter', foreground: '8b949e' },
+            { token: 'identifier', foreground: 'e6edf3' },
+          ],
+          colors: {
+            'editor.background': '#0d1117',
+            'editor.foreground': '#e6edf3',
+            'editorLineNumber.foreground': '#484f58',
+            'editorLineNumber.activeForeground': '#8b949e',
+            'editor.selectionBackground': '#264f7855',
+            'editor.lineHighlightBackground': '#161b22',
+            'editorCursor.foreground': '#4ade80',
+            'editorIndentGuide.background': '#21262d',
+            'editorIndentGuide.activeBackground': '#30363d',
+            'editorWidget.background': '#161b22',
+            'editorWidget.border': '#30363d',
+            'editorSuggestWidget.background': '#161b22',
+            'editorSuggestWidget.selectedBackground': '#1f2937',
+          }
+        });
+        
+        monaco.editor.defineTheme('jekpy-light', {
+          base: 'vs',
+          inherit: true,
+          rules: [
+            { token: 'comment', foreground: '94a3b8', fontStyle: 'italic' },
+            { token: 'keyword', foreground: '16a34a' },
+            { token: 'string', foreground: 'd97706' },
+            { token: 'number', foreground: '2563eb' },
+            { token: 'type', foreground: '16a34a' },
+          ],
+          colors: {
+            'editor.background': '#ffffff',
+            'editor.foreground': '#0f172a',
+            'editorLineNumber.foreground': '#cbd5e1',
+            'editorLineNumber.activeForeground': '#64748b',
+            'editor.lineHighlightBackground': '#f1f5f9',
+            'editorCursor.foreground': '#16a34a',
+          }
+        });
+        
+        editor = monaco.editor.create(document.getElementById('editor'), {
+          value: DEFAULT_CODE,
+          language: 'python',
+          theme: currentTheme === 'dark' ? 'jekpy-dark' : 'jekpy-light',
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: 14,
+          lineHeight: 22,
+          minimap: { enabled: false },
+          scrollBeyondLastLine: false,
+          automaticLayout: true,
+          tabSize: 4,
+          padding: { top: 16, bottom: 16 },
+          smoothScrolling: true,
+          cursorBlinking: 'smooth',
+          cursorSmoothCaretAnimation: 'on',
+          renderLineHighlight: 'all',
+          fontLigatures: true,
+          wordWrap: 'on',
+          bracketPairColorization: { enabled: true },
+          guides: { indentation: true, bracketPairs: true },
+          scrollbar: {
+            vertical: 'auto',
+            horizontal: 'auto',
+            verticalScrollbarSize: 10,
+            horizontalScrollbarSize: 10,
+          },
+          suggest: {
+            showWords: true,
+            showSnippets: true,
+          }
+        });
+        
+        try {
+          const savedVersion = localStorage.getItem('jekpy-code-version');
+          const saved = localStorage.getItem('jekpy-code');
+          const savedName = localStorage.getItem('jekpy-filename');
+          
+          // PENTING: Cek versi dulu. Jika versi beda, pakai DEFAULT_CODE
+          if (saved && saved.trim() && savedVersion === CODE_VERSION) {
+            editor.setValue(saved);
+          } else {
+            // Update localStorage dengan kode dan versi terbaru
+            editor.setValue(DEFAULT_CODE);
+            localStorage.setItem('jekpy-code', DEFAULT_CODE);
+            localStorage.setItem('jekpy-code-version', CODE_VERSION);
+          }
+          
+          if (savedName && savedVersion === CODE_VERSION) {
+            currentFilename = savedName;
+            currentFilenameEl.textContent = savedName;
+          }
+        } catch(e) {}
+        
+        let saveTimer = null;
+        editor.onDidChangeModelContent(() => {
+          if (saveTimer) clearTimeout(saveTimer);
+          saveTimer = setTimeout(() => {
+            try { 
+              localStorage.setItem('jekpy-code', editor.getValue()); 
+              localStorage.setItem('jekpy-code-version', CODE_VERSION);
+            } catch(e) {}
+          }, 500);
+        });
+        
+        resolve();
+      });
+    };
+    script.onerror = () => reject(new Error('Gagal memuat Monaco Editor'));
+    document.head.appendChild(script);
+  });
+}
+
+/* PYODIDE INITIALIZATION WITH REAL PROGRESS BAR */
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+async function setupPyodideLoaderProgress() {
+  // File-file utama Pyodide yang ukurannya besar
+  const filesToTrack = ['pyodide.asm.wasm', 'pyodide.asm.js', 'python_stdlib.zip'];
+  let totalLoaded = 0;
+  let totalSize = 0;
+  
+  // 1. Cek ukuran total file dengan HEAD request
+  try {
+    loadingStatusText.textContent = 'Mengecek ukuran engine...';
+    const headResponses = await Promise.all(
+      filesToTrack.map(f => fetch(PYODIDE_CDN + f, { method: 'HEAD' }))
+    );
+    
+    for (const res of headResponses) {
+      const len = res.headers.get('Content-Length');
+      if (len) totalSize += parseInt(len, 10);
+    }
+  } catch (e) {
+    console.warn('Tidak bisa mendapatkan ukuran file Pyodide, melanjutkan tanpa progress bar ukuran');
+  }
+  
+  if (totalSize === 0) {
+    // Fallback jika gagal mendapatkan ukuran, gunakan asumsi
+    totalSize = 15 * 1024 * 1024; // Asumsi 15MB
+  }
+  
+  // 2. Monkey-patch window.fetch untuk mengintercept download Pyodide
+  const originalFetch = window.fetch;
+  window.fetch = async function(url, options) {
+    const urlStr = typeof url === 'string' ? url : (url.url || '');
+    
+    // Hanya track file Pyodide utama
+    if (filesToTrack.some(f => urlStr.includes(f))) {
+      const response = await originalFetch(url, options);
+      
+      if (!response.ok || !response.body) return response;
+      
+      const reader = response.body.getReader();
+      const contentLength = parseInt(response.headers.get('Content-Length') || 0, 10);
+      let loaded = 0;
+      
+      const stream = new ReadableStream({
+        async start(controller) {
+          try {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              loaded += value.length;
+              totalLoaded += value.length;
+              
+              // Update UI Progress
+              const percent = Math.min(95, Math.round((totalLoaded / totalSize) * 100));
+              loadingProgressFill.style.width = percent + '%';
+              loadingPercent.textContent = percent + '%';
+              
+              if (contentLength > 0) {
+                loadingStatusText.textContent = `Mengunduh ${urlStr.split('/').pop()}... ${formatBytes(loaded)}/${formatBytes(contentLength)}`;
+              } else {
+                loadingStatusText.textContent = `Mengunduh ${urlStr.split('/').pop()}... ${formatBytes(totalLoaded)}/${formatBytes(totalSize)}`;
+              }
+              
+              controller.enqueue(value);
+            }
+            controller.close();
+          } catch (e) {
+            controller.error(e);
+          }
+        }
+      });
+      
+      return new Response(stream, {
+        headers: response.headers,
+        status: response.status,
+        statusText: response.statusText
+      });
+    }
+    
+    return originalFetch(url, options);
+  };
+}
+
+async function initPyodide() {
+  loadingSubtext.textContent = 'Menyiapkan Python Runtime (~15MB)...';
+  loadingStatusText.textContent = 'Memulai unduhan engine...';
+  
+  await setupPyodideLoaderProgress();
+  
+  const script = document.createElement('script');
+  script.src = `${PYODIDE_CDN}pyodide.js`;
+  await new Promise((resolve, reject) => {
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('Gagal mengunduh script Pyodide utama'));
+    document.head.appendChild(script);
+  });
+  
+  loadingStatusText.textContent = 'Menginisialisasi WASM...';
+  loadingProgressFill.style.width = '97%';
+  loadingPercent.textContent = '97%';
+  
+  pyodide = await loadPyodide({
+    indexURL: PYODIDE_CDN,
+  });
+  
+  loadingStatusText.textContent = 'Memuat modul standar Python...';
+  loadingProgressFill.style.width = '99%';
+  loadingPercent.textContent = '99%';
+  
+  const pyVersion = pyodide.runPython("import sys; sys.version.split(' ')[0]");
+  const pyodideVersion = pyodide.version;
+  
+  return { pyVersion, pyodideVersion };
+}
+
+/* WELCOME MESSAGE */
+function showWelcomeMessage(pyVersion, pyodideVersion) {
+  appendSystemLine('JekPy siap digunakan!', 'success');
+  appendSystemLine(`Python ${pyVersion} · Pyodide ${pyodideVersion}`, 'system');
+  appendToTerminal('', 'stdout');
+  appendSystemLine('Shortcut: Ctrl+Enter (Run) · Ctrl+S (Download) · Ctrl+O (Buka File)', 'system');
+  appendDivider();
+}
+
+/* MAIN INITIALIZATION */
+async function init() {
+  try {
+    const savedTheme = localStorage.getItem('jekpy-theme') || 'dark';
+    setTheme(savedTheme);
+  } catch(e) {
+    setTheme('dark');
+  }
+  
+  appendSystemLine('Menyiapkan JekPy...', 'system');
+  appendSystemLine('Memuat engine Python (WebAssembly)', 'system');
+  
+  loadingSubtext.textContent = 'Memuat Monaco Editor...';
+  try {
+    await initMonaco();
+  } catch (err) {
+    console.error('Monaco init error:', err);
+    appendSystemLine('Gagal memuat Monaco Editor: ' + err.message, 'error');
+  }
+  
+  try {
+    const info = await initPyodide();
+    
+    loadingProgressFill.style.width = '100%';
+    loadingPercent.textContent = '100%';
+    loadingStatusText.textContent = 'Engine siap!';
+    
+    showWelcomeMessage(info.pyVersion, info.pyodideVersion);
+    
+    setStatus('ready', 'Engine Siap');
+    runBtn.disabled = false;
+    
+    setTimeout(() => {
+      loadingOverlay.classList.add('hidden');
+    }, 500);
+    
+    showToast('JekPy siap digunakan!', 'success');
+    
+  } catch (err) {
+    console.error('Pyodide init error:', err);
+    appendSystemLine('Gagal memuat engine Python: ' + err.message, 'error');
+    setStatus('error', 'Engine Error');
+    loadingSubtext.textContent = 'Gagal memuat engine. Periksa koneksi internet Anda.';
+    loadingStatusText.textContent = 'Error: ' + err.message;
+    showToast('Gagal memuat Pyodide. Coba refresh halaman.', 'error', 5000);
+  }
+}
+
+init();
+
+terminalBody.addEventListener('scroll', () => {
+  const threshold = 60;
+  autoScrollTerminal = terminalBody.scrollHeight - terminalBody.scrollTop - terminalBody.clientHeight < threshold;
+});
+</script>
+</body>
+</html>
